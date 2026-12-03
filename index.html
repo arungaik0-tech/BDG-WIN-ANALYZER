@@ -101,7 +101,44 @@ Timer only — not connected to official game clock
 
 <script>
 const API = "https://bdg-win-api.onrender.com";
-  
+  async function refreshSignal(){
+  const signalBox = document.getElementById("autoSignal");
+  const infoBox = document.getElementById("signalInfo");
+
+  try {
+    const response = await fetch(API + "/api/dashboard");
+    const data = await response.json();
+
+    if(!data.success) throw new Error("API error");
+
+    const results = data.last10Results || [];
+
+    if(results.length === 0){
+      signalBox.textContent = "Waiting...";
+      infoBox.textContent = "No saved results";
+      return;
+    }
+
+    const big = results.filter(r => r.size === "Big").length;
+    const small = results.filter(r => r.size === "Small").length;
+
+    if(big > small){
+      signalBox.textContent = "BIG";
+    } else if(small > big){
+      signalBox.textContent = "SMALL";
+    } else {
+      signalBox.textContent = "NO CLEAR TREND";
+    }
+
+    infoBox.textContent =
+      "Last " + results.length + " results: Big " +
+      big + " | Small " + small;
+
+  } catch(error){
+    signalBox.textContent = "API Error";
+    infoBox.textContent = error.message;
+  }
+}
 async function loadDashboard(){
   try{
     const response = await fetch(API + "/api/dashboard");
