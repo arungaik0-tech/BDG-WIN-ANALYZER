@@ -161,8 +161,62 @@ function runTimer(){
 }
 setInterval(runTimer,1000);
 
+  // Trend Chart + Pattern Analysis
+function updateTrendAnalysis(results) {
+  const chart = document.getElementById("trendChart");
+  const pattern = document.getElementById("patternInfo");
+
+  chart.innerHTML = "";
+  pattern.innerHTML = "";
+
+  if (!results || results.length === 0) {
+    pattern.textContent = "No verified results available";
+    return;
+  }
+
+  results.slice().reverse().forEach(item => {
+    const bar = document.createElement("div");
+    bar.style.flex = "1";
+    bar.style.height = "75px";
+    bar.style.borderRadius = "6px";
+    bar.style.background =
+      item.size === "Big" ? "#41d9a0" : "#ffad42";
+    bar.title = item.period + " - " + item.size;
+    chart.appendChild(bar);
+  });
+
+  const big = results.filter(r => r.size === "Big").length;
+  const small = results.filter(r => r.size === "Small").length;
+
+  const latestSize = results[0].size;
+  let streak = 0;
+
+  for (const item of results) {
+    if (item.size === latestSize) {
+      streak++;
+    } else {
+      break;
+    }
+  }
+
+  pattern.innerHTML = `
+    <div class="result">
+      <span>Big Results</span>
+      <strong class="big">${big}</strong>
+    </div>
+    <div class="result">
+      <span>Small Results</span>
+      <strong class="small">${small}</strong>
+    </div>
+    <div class="result">
+      <span>Latest Streak</span>
+      <strong>${latestSize} × ${streak}</strong>
+    </div>
+  `;
+}
+
 loadDashboard();
-setInterval(loadDashboard,15000);
+setInterval(loadDashboard, 15000);
 </script>
 </body>
 </html>
