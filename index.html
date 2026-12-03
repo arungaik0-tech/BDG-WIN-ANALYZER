@@ -459,37 +459,60 @@ function updateTrendAnalysis(results) {
     return;
   }
 
-  // TREND CHART
-  results.slice().reverse().forEach(item => {
-    const bar = document.createElement("div");
+  const validResults = results.filter(item => {
+    const num = Number(item.number);
+    return Number.isInteger(num) && num >= 0 && num <= 9;
+  });
 
+  if (validResults.length === 0) {
+    pattern.textContent = "No valid number data";
+    frequency.textContent = "No number data available";
+    chart.textContent = "No chart data available";
+    return;
+  }
+
+  // TREND CHART
+  validResults.slice().reverse().forEach(item => {
+    const bar = document.createElement("div");
     bar.className = "chart-bar";
     bar.style.height = "75px";
-
     bar.style.background =
-      item.size === "Big" ? "#41d9a0" : "#ffad42";
-
-    bar.title =
-      item.period + " - " + item.number + " - " + item.size;
-
+      Number(item.number) >= 5 ? "#41d9a0" : "#ffad42";
+    bar.title = item.period + " - " + item.number;
     chart.appendChild(bar);
   });
 
   // BIG AND SMALL COUNTS
-  const big = results.filter(r => r.size === "Big").length;
-  const small = results.filter(r => r.size === "Small").length;
+  const big = validResults.filter(
+    r => Number(r.number) >= 5
+  ).length;
 
-  // LATEST STREAK
-  const latestSize = results[0].size;
+  const small = validResults.filter(
+    r => Number(r.number) <= 4
+  ).length;
+
+  // CURRENT STREAK
+  const latestSize =
+    Number(validResults[0].number) >= 5 ? "Big" : "Small";
+
   let streak = 0;
 
-  for (const item of results) {
-    if (item.size === latestSize) {
+  for (const item of validResults) {
+    const size =
+      Number(item.number) >= 5 ? "Big" : "Small";
+
+    if (size === latestSize) {
       streak++;
     } else {
       break;
     }
   }
+
+  // LAST 10 PATTERN
+  const last10Pattern = validResults
+    .slice(0, 10)
+    .map(item => Number(item.number) >= 5 ? "B" : "S")
+    .join(" - ");
 
   pattern.innerHTML = `
     <div class="result">
@@ -503,20 +526,21 @@ function updateTrendAnalysis(results) {
     </div>
 
     <div class="result">
-      <span>Latest Streak</span>
+      <span>Current Streak</span>
       <strong>${latestSize} × ${streak}</strong>
+    </div>
+
+    <div class="result">
+      <span>Last 10 Pattern</span>
+      <strong>${last10Pattern}</strong>
     </div>
   `;
 
-  // NUMBER FREQUENCY 0 TO 9
+  // NUMBER FREQUENCY
   const counts = Array(10).fill(0);
 
-  results.forEach(item => {
-    const num = Number(item.number);
-
-    if (Number.isInteger(num) && num >= 0 && num <= 9) {
-      counts[num]++;
-    }
+  validResults.slice(0, 10).forEach(item => {
+    counts[Number(item.number)]++;
   });
 
   const maxCount = Math.max(...counts, 1);
@@ -533,9 +557,7 @@ function updateTrendAnalysis(results) {
 
     const bar = document.createElement("div");
     bar.className = "frequency-bar";
-
-    bar.style.width =
-      (count / maxCount * 100) + "%";
+    bar.style.width = (count / maxCount * 100) + "%";
 
     track.appendChild(bar);
 
@@ -565,8 +587,7 @@ function updateHistory(results) {
     period.textContent = item.period;
 
     const value = document.createElement("strong");
-    value.textContent =
-      item.number + " - " + item.size;
+    value.textContent = item.number + " - " + item.size;
 
     value.className =
       item.size === "Big" ? "big" : "small";
@@ -578,7 +599,8 @@ function updateHistory(results) {
 
 // 30 SECOND DISPLAY TIMER
 function runTimer() {
-  const seconds = 30 - (Math.floor(Date.now() / 1000) % 30);
+  const seconds =
+    30 - (Math.floor(Date.now() / 1000) % 30);
 
   document.getElementById("timer").textContent = seconds;
 }
@@ -597,3 +619,4 @@ setInterval(refreshSignal, 30000);
 
 </body>
 </html>
+
