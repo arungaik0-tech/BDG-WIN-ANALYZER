@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BDG WIN 30s Analyzer</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0b1020;color:#fff;font-family:Arial,sans-serif;padding:16px}
@@ -17,15 +18,21 @@ h2{font-size:16px;color:#42d9ff;margin:0 0 14px}
 .stat{background:#202c45;padding:14px;border-radius:10px}
 .stat small{color:#aab7ce}
 .stat strong{display:block;font-size:25px;margin-top:8px}
-.big{color:#ffad42}.small{color:#41d9a0}
+.big{color:#ffad42}
+.small{color:#41d9a0}
 .timer{text-align:center;font-size:38px;font-weight:bold;color:#42d9ff}
 button{border:0;border-radius:9px;padding:12px;background:#16a6d5;color:white;font-weight:bold;width:100%;margin-top:8px}
 input{width:100%;padding:13px;border-radius:8px;border:1px solid #43516c;background:#0c1528;color:white;margin:6px 0}
-.result{padding:10px;background:#202c45;border-radius:8px;margin:7px 0;display:flex;justify-content:space-between}
+.result{padding:10px;background:#202c45;border-radius:8px;margin:7px 0;display:flex;justify-content:space-between;gap:8px}
 .muted{color:#9ba9c5;font-size:12px}
+.frequency-row{display:grid;grid-template-columns:35px 1fr 35px;gap:8px;align-items:center;margin:10px 0}
+.frequency-track{height:12px;background:#263651;border-radius:10px;overflow:hidden}
+.frequency-bar{height:100%;background:#42d9ff;border-radius:10px}
 </style>
 </head>
+
 <body>
+
 <header>
 <h1>BDG WIN ANALYZER</h1>
 <div class="sub">30 Seconds • Live Result Dashboard</div>
@@ -34,7 +41,9 @@ input{width:100%;padding:13px;border-radius:8px;border:1px solid #43516c;backgro
 <div class="card">
 <h2>30 Second Timer</h2>
 <div class="timer" id="timer">30</div>
-<div class="muted" style="text-align:center">Timer only — not connected to official game clock</div>
+<div class="muted" style="text-align:center">
+Timer only — not connected to official game clock
+</div>
 </div>
 
 <div class="grid">
@@ -61,7 +70,7 @@ input{width:100%;padding:13px;border-radius:8px;border:1px solid #43516c;backgro
 <p id="message" class="muted"></p>
 </div>
 
-  <div class="card">
+<div class="card">
 <h2>Big / Small Trend Chart</h2>
 <div id="trendChart" style="display:flex;gap:6px;align-items:end;height:130px"></div>
 <p class="muted">Green = Big | Orange = Small</p>
@@ -71,6 +80,14 @@ input{width:100%;padding:13px;border-radius:8px;border:1px solid #43516c;backgro
 <h2>Pattern Analysis</h2>
 <div id="patternInfo">Loading patterns...</div>
 </div>
+
+<div class="card">
+<h2>Number Frequency (0–9)</h2>
+<div id="numberFrequency">Loading...</div>
+<p class="muted">Frequency of numbers in the last 10 saved results.</p>
+</div>
+
+<div class="card">
 <h2>Last 10 Results</h2>
 <div id="history">Loading...</div>
 </div>
@@ -82,10 +99,13 @@ async function loadDashboard(){
   try{
     const response = await fetch(API + "/api/dashboard");
     const data = await response.json();
+
     if(!data.success) throw new Error(data.message || "API error");
 
     const d = data.dashboard;
+
     updateTrendAnalysis(d.last10Results);
+
     document.getElementById("total").textContent = d.totalResults;
     document.getElementById("latest").textContent =
       d.latestResult ? d.latestResult.number : "--";
@@ -134,6 +154,11 @@ async function addResult(){
     return;
   }
 
+  if(!Number.isInteger(Number(number)) || Number(number)<0 || Number(number)>9){
+    message.textContent = "Number must be between 0 and 9";
+    return;
+  }
+
   try{
     const response = await fetch(API + "/api/results",{
       method:"POST",
@@ -154,28 +179,25 @@ async function addResult(){
   }
 }
 
-let seconds = 30;
-function runTimer(){
-  seconds--;
-  if(seconds < 0) seconds = 30;
-  document.getElementById("timer").textContent = seconds;
-}
-setInterval(runTimer,1000);
+// Trend Chart and Pattern Analysis
+function updateTrendAnalysis(results){
 
-  // Trend Chart + Pattern Analysis
-function updateTrendAnalysis(results) {
   const chart = document.getElementById("trendChart");
   const pattern = document.getElementById("patternInfo");
+  const frequency = document.getElementById("numberFrequency");
 
   chart.innerHTML = "";
   pattern.innerHTML = "";
+  frequency.innerHTML = "";
 
-  if (!results || results.length === 0) {
+  if(!results || results.length === 0){
     pattern.textContent = "No verified results available";
+    frequency.textContent = "No number data available";
     return;
   }
 
-  results.slice().reverse().forEach(item => {
+  // Trend Chart
+  results.slice().reverse().forEach(item=>{
     const bar = document.createElement("div");
     bar.style.flex = "1";
     bar.style.height = "75px";
@@ -186,16 +208,18 @@ function updateTrendAnalysis(results) {
     chart.appendChild(bar);
   });
 
-  const big = results.filter(r => r.size === "Big").length;
-  const small = results.filter(r => r.size === "Small").length;
+  // Big Small Count
+  const big = results.filter(r=>r.size==="Big").length;
+  const small = results.filter(r=>r.size==="Small").length;
 
+  // Latest Streak
   const latestSize = results[0].size;
   let streak = 0;
 
-  for (const item of results) {
-    if (item.size === latestSize) {
+  for(const item of results){
+    if(item.size === latestSize){
       streak++;
-    } else {
+    }else{
       break;
     }
   }
@@ -214,10 +238,58 @@ function updateTrendAnalysis(results) {
       <strong>${latestSize} × ${streak}</strong>
     </div>
   `;
+
+  // Number Frequency 0 to 9
+  const counts = Array(10).fill(0);
+
+  results.forEach(item=>{
+    const num = Number(item.number);
+    if(Number.isInteger(num) && num>=0 && num<=9){
+      counts[num]++;
+    }
+  });
+
+  const maxCount = Math.max(...counts,1);
+
+  counts.forEach((count,num)=>{
+    const row = document.createElement("div");
+    row.className = "frequency-row";
+
+    const label = document.createElement("strong");
+    label.textContent = num;
+
+    const track = document.createElement("div");
+    track.className = "frequency-track";
+
+    const bar = document.createElement("div");
+    bar.className = "frequency-bar";
+    bar.style.width = (count/maxCount*100) + "%";
+
+    track.appendChild(bar);
+
+    const value = document.createElement("strong");
+    value.textContent = count;
+
+    row.append(label,track,value);
+    frequency.appendChild(row);
+  });
 }
 
+// 30 Second Display Timer
+let seconds = 30;
+
+function runTimer(){
+  seconds--;
+  if(seconds < 0) seconds = 30;
+  document.getElementById("timer").textContent = seconds;
+}
+
+setInterval(runTimer,1000);
+
+// Initial Load and Auto Refresh
 loadDashboard();
-setInterval(loadDashboard, 15000);
+setInterval(loadDashboard,15000);
 </script>
+
 </body>
 </html>
