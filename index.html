@@ -100,18 +100,19 @@ Timer only — not connected to official game clock
 </div>
 
 <script>
-const API = "https://bdg-win-api.onrender.com";
-  async function refreshSignal(){
+const API = "[https://bdg-win-api.onrender.com](https://bdg-win-api.onrender.com)";
+  
+async function refreshSignal(){
   const signalBox = document.getElementById("autoSignal");
   const infoBox = document.getElementById("signalInfo");
 
   try {
-    const response = await fetch(API + "/api/dashboard");
+    const response = await fetch(API + "/api/results");
     const data = await response.json();
 
     if(!data.success) throw new Error("API error");
 
-    const results = data.last10Results || [];
+    const results = Array.isArray(data.results) ? data.results : [];
 
     if(results.length === 0){
       signalBox.textContent = "Waiting...";
@@ -119,8 +120,15 @@ const API = "https://bdg-win-api.onrender.com";
       return;
     }
 
-    const big = results.filter(r => r.size === "Big").length;
-    const small = results.filter(r => r.size === "Small").length;
+    let big = 0;
+    let small = 0;
+
+    results.slice(0,10).forEach(r => {
+      const isBig = Number(r.number) >= 5;
+
+      if(isBig) big++;
+      else small++;
+    });
 
     if(big > small){
       signalBox.textContent = "BIG";
@@ -131,12 +139,13 @@ const API = "https://bdg-win-api.onrender.com";
     }
 
     infoBox.textContent =
-      "Last " + results.length + " results: Big " +
-      big + " | Small " + small;
+      "Last " + Math.min(results.length,10) +
+      " results: Big " + big + " | Small " + small;
 
   } catch(error){
     signalBox.textContent = "API Error";
     infoBox.textContent = error.message;
+  }
   }
 }
 async function loadDashboard(){
@@ -329,7 +338,8 @@ function runTimer(){
 }
 
 setInterval(runTimer,1000);
-
+refreshSignal();
+setInterval(refreshSignal, 30000);
 // Initial Load and Auto Refresh
 loadDashboard();
 setInterval(loadDashboard,15000);
