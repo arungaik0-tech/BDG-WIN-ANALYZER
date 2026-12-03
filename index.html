@@ -85,6 +85,7 @@ async function loadDashboard(){
     if(!data.success) throw new Error(data.message || "API error");
 
     const d = data.dashboard;
+    updateTrendAnalysis(d.last10Results);
     document.getElementById("total").textContent = d.totalResults;
     document.getElementById("latest").textContent =
       d.latestResult ? d.latestResult.number : "--";
