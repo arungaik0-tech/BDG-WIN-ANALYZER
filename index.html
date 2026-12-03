@@ -306,30 +306,37 @@ async function refreshSignal() {
     let big = 0;
     let small = 0;
 
-    results.slice(0, 10).forEach(item => {
+    results.forEach(item => {
       const num = Number(item.number);
 
-      if (!Number.isInteger(num) || num < 0 || num > 9) {
-        return;
-      }
+      if (!Number.isInteger(num) || num < 0 || num > 9) return;
 
-      if (num >= 5) {
-        big++;
-      } else {
-        small++;
-      }
+      if (num >= 5) big++;
+      else small++;
     });
 
+    let signal;
+
     if (big > small) {
-      signalBox.textContent = "BIG";
-      signalBox.style.color = "#41d9a0";
+      signal = "BIG";
     } else if (small > big) {
-      signalBox.textContent = "SMALL";
-      signalBox.style.color = "#ffad42";
+      signal = "SMALL";
     } else {
-      signalBox.textContent = "NO CLEAR TREND";
-      signalBox.style.color = "#42d9ff";
+      const latest = d.latestResult || results[0];
+      const latestNumber = Number(latest.number);
+
+      if (!Number.isInteger(latestNumber) ||
+          latestNumber < 0 || latestNumber > 9) {
+        signal = "NO CLEAR TREND";
+      } else {
+        signal = latestNumber >= 5 ? "BIG" : "SMALL";
+      }
     }
+
+    signalBox.textContent = signal;
+    signalBox.style.color =
+      signal === "BIG" ? "#41d9a0" :
+      signal === "SMALL" ? "#ffad42" : "#42d9ff";
 
     infoBox.textContent =
       "Last " + (big + small) +
@@ -341,6 +348,7 @@ async function refreshSignal() {
     infoBox.textContent = error.message;
   }
 }
+
 
 // LOAD DASHBOARD
 async function loadDashboard() {
