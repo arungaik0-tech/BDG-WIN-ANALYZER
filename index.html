@@ -1,0 +1,159 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BDG WIN 30s Analyzer</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1020;color:#fff;font-family:Arial,sans-serif;padding:16px}
+header{text-align:center;padding:15px}
+h1{color:#42d9ff;font-size:25px;margin:5px}
+.sub{color:#9ba9c5;font-size:13px}
+.card{background:#151e34;border:1px solid #293958;border-radius:14px;padding:16px;margin:12px 0}
+h2{font-size:16px;color:#42d9ff;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#202c45;padding:14px;border-radius:10px}
+.stat small{color:#aab7ce}
+.stat strong{display:block;font-size:25px;margin-top:8px}
+.big{color:#ffad42}.small{color:#41d9a0}
+.timer{text-align:center;font-size:38px;font-weight:bold;color:#42d9ff}
+button{border:0;border-radius:9px;padding:12px;background:#16a6d5;color:white;font-weight:bold;width:100%;margin-top:8px}
+input{width:100%;padding:13px;border-radius:8px;border:1px solid #43516c;background:#0c1528;color:white;margin:6px 0}
+.result{padding:10px;background:#202c45;border-radius:8px;margin:7px 0;display:flex;justify-content:space-between}
+.muted{color:#9ba9c5;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>BDG WIN ANALYZER</h1>
+<div class="sub">30 Seconds • Live Result Dashboard</div>
+</header>
+
+<div class="card">
+<h2>30 Second Timer</h2>
+<div class="timer" id="timer">30</div>
+<div class="muted" style="text-align:center">Timer only — not connected to official game clock</div>
+</div>
+
+<div class="grid">
+<div class="stat"><small>Total Results</small><strong id="total">0</strong></div>
+<div class="stat"><small>Latest Number</small><strong id="latest">--</strong></div>
+<div class="stat"><small>Big Count</small><strong class="big" id="bigCount">0</strong></div>
+<div class="stat"><small>Small Count</small><strong class="small" id="smallCount">0</strong></div>
+<div class="stat"><small>Big Percentage</small><strong id="bigPercent">0%</strong></div>
+<div class="stat"><small>Small Percentage</small><strong id="smallPercent">0%</strong></div>
+</div>
+
+<div class="card">
+<h2>Current Trend</h2>
+<strong id="trend">No Data</strong>
+<p class="muted">Based on saved results only. Not a guaranteed prediction.</p>
+<button onclick="loadDashboard()">Refresh Dashboard</button>
+</div>
+
+<div class="card">
+<h2>Add Verified Result</h2>
+<input id="period" placeholder="Enter Period Number">
+<input id="number" type="number" min="0" max="9" placeholder="Enter Number (0-9)">
+<button onclick="addResult()">Save Result</button>
+<p id="message" class="muted"></p>
+</div>
+
+<div class="card">
+<h2>Last 10 Results</h2>
+<div id="history">Loading...</div>
+</div>
+
+<script>
+const API = "https://bdg-win-api.onrender.com";
+
+async function loadDashboard(){
+  try{
+    const response = await fetch(API + "/api/dashboard");
+    const data = await response.json();
+    if(!data.success) throw new Error(data.message || "API error");
+
+    const d = data.dashboard;
+    document.getElementById("total").textContent = d.totalResults;
+    document.getElementById("latest").textContent =
+      d.latestResult ? d.latestResult.number : "--";
+    document.getElementById("bigCount").textContent = d.bigCount;
+    document.getElementById("smallCount").textContent = d.smallCount;
+    document.getElementById("bigPercent").textContent = d.bigPercentage + "%";
+    document.getElementById("smallPercent").textContent = d.smallPercentage + "%";
+    document.getElementById("trend").textContent = d.currentTrend;
+
+    const history = document.getElementById("history");
+    history.innerHTML = "";
+
+    if(!d.last10Results.length){
+      history.textContent = "No results available";
+      return;
+    }
+
+    d.last10Results.forEach(item=>{
+      const row = document.createElement("div");
+      row.className = "result";
+
+      const period = document.createElement("span");
+      period.textContent = item.period;
+
+      const value = document.createElement("strong");
+      value.textContent = item.number + " - " + item.size;
+      value.className = item.size === "Big" ? "big" : "small";
+
+      row.append(period,value);
+      history.appendChild(row);
+    });
+
+  }catch(error){
+    document.getElementById("message").textContent =
+      "Dashboard Error: " + error.message;
+  }
+}
+
+async function addResult(){
+  const period = document.getElementById("period").value.trim();
+  const number = document.getElementById("number").value;
+  const message = document.getElementById("message");
+
+  if(!period || number === ""){
+    message.textContent = "Enter Period and Number";
+    return;
+  }
+
+  try{
+    const response = await fetch(API + "/api/results",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({period,number:Number(number)})
+    });
+
+    const data = await response.json();
+    message.textContent = data.message;
+
+    if(data.success){
+      document.getElementById("period").value = "";
+      document.getElementById("number").value = "";
+      await loadDashboard();
+    }
+  }catch(error){
+    message.textContent = "Save Error: " + error.message;
+  }
+}
+
+let seconds = 30;
+function runTimer(){
+  seconds--;
+  if(seconds < 0) seconds = 30;
+  document.getElementById("timer").textContent = seconds;
+}
+setInterval(runTimer,1000);
+
+loadDashboard();
+setInterval(loadDashboard,15000);
+</script>
+</body>
+</html>
