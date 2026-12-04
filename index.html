@@ -311,6 +311,38 @@ try {
   signalHistory = [];
 }
 
+  // SIGNAL ACCURACY STORAGE
+let accuracyHistory = [];
+
+try {
+  accuracyHistory = JSON.parse(
+    localStorage.getItem("bdgAccuracyHistory") || "[]"
+  );
+} catch (error) {
+  accuracyHistory = [];
+}
+
+function showAccuracy() {
+  const correct = accuracyHistory.filter(x => x.correct).length;
+  const wrong = accuracyHistory.filter(x => !x.correct).length;
+  const total = correct + wrong;
+
+  const accuracy = total
+    ? Math.round((correct / total) * 100)
+    : 0;
+
+  document.getElementById("accuracyRate").textContent =
+    accuracy + "%";
+
+  document.getElementById("accuracyInfo").textContent =
+    "Correct: " + correct + " | Wrong: " + wrong;
+
+  document.getElementById("accuracyHistory").innerHTML =
+    accuracyHistory.slice(0, 10).map(x =>
+      `<p>${x.signal} → ${x.result} : ${x.correct ? "Correct ✅" : "Wrong ❌"}</p>`
+    ).join("") || "No accuracy data yet";
+}
+  
 // AUTO SIGNAL
 async function refreshSignal() {
   const signalBox = document.getElementById("autoSignal");
