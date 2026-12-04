@@ -308,6 +308,26 @@ async function refreshSignal() {
 
     if (results.length === 0) {
       signalBox.textContent = "Waiting...";
+      // SAVE SIGNAL HISTORY
+const lastSignal = signalHistory[0];
+
+if (!lastSignal || lastSignal.signal !== signal) {
+  signalHistory.unshift({
+    signal: signal,
+    time: new Date().toLocaleTimeString()
+  });
+
+  signalHistory = signalHistory.slice(0, 10);
+}
+
+const historyBox = document.getElementById("signalHistory");
+
+historyBox.innerHTML = signalHistory.map(item => `
+  <p>
+    <strong>${item.signal}</strong>
+    - ${item.time}
+  </p>
+`).join("");
       infoBox.textContent = "No saved results";
       return;
     }
