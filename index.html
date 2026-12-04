@@ -395,7 +395,7 @@ if (latest && latest.period) {
 } 
 
     if (results.length === 0) {
-      signalBox.textContent = "Waiting...";
+      signalBox.textContent = "Waiting....
       infoBox.textContent = "No saved results";
       historyBox.textContent = "No signal history yet";
       return;
@@ -432,6 +432,9 @@ if (latest && latest.period) {
     }
 
     signalBox.textContent = signal;
+
+      localStorage.setItem("bdgPreviousSignal", signal);
+showAccuracy();  
 
     signalBox.style.color =
       signal === "BIG" ? "#41d9a0" :
