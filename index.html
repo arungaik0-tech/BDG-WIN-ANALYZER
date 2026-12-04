@@ -291,15 +291,23 @@ async function getDashboardData() {
 
   return data.dashboard;
 }
-
-let signalHistory = JSON.parse(
-  localStorage.getItem("bdgSignalHistory") || "[]"
-);
   
+// SIGNAL HISTORY STORAGE
+let signalHistory = [];
+
+try {
+  signalHistory = JSON.parse(
+    localStorage.getItem("bdgSignalHistory") || "[]"
+  );
+} catch (error) {
+  signalHistory = [];
+}
+
 // AUTO SIGNAL
 async function refreshSignal() {
   const signalBox = document.getElementById("autoSignal");
   const infoBox = document.getElementById("signalInfo");
+  const historyBox = document.getElementById("signalHistory");
 
   try {
     const d = await getDashboardData();
@@ -310,27 +318,8 @@ async function refreshSignal() {
 
     if (results.length === 0) {
       signalBox.textContent = "Waiting...";
-      // SAVE SIGNAL HISTORY
-const lastSignal = signalHistory[0];
-
-if (!lastSignal || lastSignal.signal !== signal) {
-  signalHistory.unshift({
-    signal: signal,
-    time: new Date().toLocaleTimeString()
-  });
-
-  signalHistory = signalHistory.slice(0, 10);
-}
-
-const historyBox = document.getElementById("signalHistory");
-
-historyBox.innerHTML = signalHistory.map(item => `
-  <p>
-    <strong>${item.signal}</strong>
-    - ${item.time}
-  </p>
-`).join("");
       infoBox.textContent = "No saved results";
+      historyBox.textContent = "No signal history yet";
       return;
     }
 
@@ -365,6 +354,7 @@ historyBox.innerHTML = signalHistory.map(item => `
     }
 
     signalBox.textContent = signal;
+
     signalBox.style.color =
       signal === "BIG" ? "#41d9a0" :
       signal === "SMALL" ? "#ffad42" : "#42d9ff";
@@ -373,6 +363,31 @@ historyBox.innerHTML = signalHistory.map(item => `
       "Last " + (big + small) +
       " results: Big " + big +
       " | Small " + small;
+
+    // SAVE SIGNAL HISTORY
+    const lastSignal = signalHistory[0];
+
+    if (!lastSignal || lastSignal.signal !== signal) {
+      signalHistory.unshift({
+        signal: signal,
+        time: new Date().toLocaleTimeString()
+      });
+
+      signalHistory = signalHistory.slice(0, 10);
+
+      localStorage.setItem(
+        "bdgSignalHistory",
+        JSON.stringify(signalHistory)
+      );
+    }
+
+    // SHOW SIGNAL HISTORY
+    historyBox.innerHTML = signalHistory.map(item => `
+      <p>
+        <strong>${item.signal}</strong>
+        - ${item.time}
+      </p>
+    `).join("");
 
   } catch (error) {
     signalBox.textContent = "API Error";
@@ -424,6 +439,7 @@ async function loadDashboard() {
   }
 }
 
+
 // ADD VERIFIED RESULT
 async function addResult() {
   const period = document.getElementById("period").value.trim();
@@ -464,13 +480,13 @@ async function addResult() {
       document.getElementById("number").value = "";
 
       await loadDashboard();
-      await refreshSignal();
     }
 
   } catch (error) {
     message.textContent = "Save Error: " + error.message;
   }
 }
+
 
 // TREND CHART, PATTERN AND FREQUENCY
 function updateTrendAnalysis(results) {
@@ -599,6 +615,7 @@ function updateTrendAnalysis(results) {
   });
 }
 
+
 // LAST 10 RESULTS
 function updateHistory(results) {
   const history = document.getElementById("history");
@@ -627,6 +644,7 @@ function updateHistory(results) {
   });
 }
 
+
 // 30 SECOND DISPLAY TIMER
 function runTimer() {
   const seconds =
@@ -634,6 +652,7 @@ function runTimer() {
 
   document.getElementById("timer").textContent = seconds;
 }
+
 
 // START APPLICATION
 runTimer();
@@ -644,7 +663,6 @@ setInterval(loadDashboard, 15000);
 
 refreshSignal();
 setInterval(refreshSignal, 30000);
-
 </script>
 
 </body>
