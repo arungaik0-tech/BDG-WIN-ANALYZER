@@ -435,6 +435,7 @@ async function addResult() {
       document.getElementById("number").value = "";
 
       await loadDashboard();
+      await refreshSignal();
     }
 
   } catch (error) {
