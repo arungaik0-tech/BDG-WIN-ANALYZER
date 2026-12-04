@@ -236,8 +236,14 @@ input {
   <h2>🤖 Auto Signal</h2>
   <h1 id="autoSignal">Waiting...</h1>
   <p id="signalInfo" class="muted">
-    Based on saved results only
-  </p>
+    Based on saved results only. 
+    </p>  
+<hr>
+<h3>📊 Signal History</h3>
+<div id="signalHistory">
+  No signal history yet
+</div>
+
   <button onclick="refreshSignal()">Refresh Next Signal</button>
   <p class="muted">Auto refresh: 30 seconds</p>
   <p class="muted">
@@ -286,7 +292,8 @@ async function getDashboardData() {
   return data.dashboard;
 }
 
-
+let signalHistory = [];
+  
 // AUTO SIGNAL
 async function refreshSignal() {
   const signalBox = document.getElementById("autoSignal");
