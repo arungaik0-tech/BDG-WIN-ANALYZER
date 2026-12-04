@@ -243,6 +243,13 @@ input {
 <div id="signalHistory">
   No signal history yet
 </div>
+  <hr>
+<h3>🎯 Signal Accuracy</h3>
+<h1 id="accuracyRate">0%</h1>
+<p id="accuracyInfo">Correct: 0 | Wrong: 0</p>
+<div id="accuracyHistory">
+  No accuracy data yet
+</div>
 
   <button onclick="refreshSignal()">Refresh Next Signal</button>
   <p class="muted">Auto refresh: 30 seconds</p>
@@ -291,14 +298,6 @@ async function getDashboardData() {
 
   return data.dashboard;
 }
-
-  <hr>
-<h3>🎯 Signal Accuracy</h3>
-<h1 id="accuracyRate">0%</h1>
-<p id="accuracyInfo">Correct: 0 | Wrong: 0</p>
-<div id="accuracyHistory">
-  No accuracy data yet
-</div>
   
 // SIGNAL HISTORY STORAGE
 let signalHistory = [];
