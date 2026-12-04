@@ -355,6 +355,45 @@ async function refreshSignal() {
     const results = Array.isArray(d.last10Results)
       ? d.last10Results
       : [];
+   // CHECK PREVIOUS SIGNAL AGAINST NEW RESULT
+const latest = d.latestResult || results[0];
+
+if (latest && latest.period) {
+  const savedPeriod = localStorage.getItem("bdgLastCheckedPeriod");
+
+  if (savedPeriod !== String(latest.period)) {
+    const previousSignal = localStorage.getItem("bdgPreviousSignal");
+
+    if (previousSignal) {
+      const num = Number(latest.number);
+
+      if (Number.isInteger(num) && num >= 0 && num <= 9) {
+        const actualResult = num >= 5 ? "BIG" : "SMALL";
+
+        accuracyHistory.unshift({
+          signal: previousSignal,
+          result: actualResult,
+          correct: previousSignal === actualResult,
+          period: String(latest.period)
+        });
+
+        accuracyHistory = accuracyHistory.slice(0, 50);
+
+        localStorage.setItem(
+          "bdgAccuracyHistory",
+          JSON.stringify(accuracyHistory)
+        );
+
+        showAccuracy();
+      }
+    }
+
+    localStorage.setItem(
+      "bdgLastCheckedPeriod",
+      String(latest.period)
+    );
+  }
+} 
 
     if (results.length === 0) {
       signalBox.textContent = "Waiting...";
