@@ -292,7 +292,9 @@ async function getDashboardData() {
   return data.dashboard;
 }
 
-let signalHistory = [];
+let signalHistory = JSON.parse(
+  localStorage.getItem("bdgSignalHistory") || "[]"
+);
   
 // AUTO SIGNAL
 async function refreshSignal() {
