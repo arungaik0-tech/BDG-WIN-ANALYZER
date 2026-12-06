@@ -847,6 +847,13 @@ function analyzeDemoPattern() {
 
 function generateDemoResult() {
   const number = Math.floor(Math.random() * 10);
+  demoResults.push(number);
+
+if (demoResults.length > 20) {
+  demoResults.shift();
+}
+
+analyzeDemoPattern();
   const size = number >= 5 ? "BIG" : "SMALL";
 
   document.getElementById("demoResult").textContent = number;
