@@ -779,6 +779,71 @@ function runTimer() {
 let demoInterval = null;
 let demoTimerInterval = null;
 let demoSeconds = 30;
+  
+  // ADVANCED DEMO PATTERN ENGINE
+
+let demoResults = [];
+
+function analyzeDemoPattern() {
+  const signalBox = document.getElementById("demoSignal");
+  const confidenceBox = document.getElementById("demoConfidence");
+  const bigBox = document.getElementById("demoBigScore");
+  const smallBox = document.getElementById("demoSmallScore");
+  const patternBox = document.getElementById("demoPatternInfo");
+
+  if (demoResults.length < 5) {
+    signalBox.textContent = "WAITING...";
+    confidenceBox.textContent = "Need 5 demo results";
+    return;
+  }
+
+  const recent = demoResults.slice(-20);
+  let bigScore = 0;
+  let smallScore = 0;
+
+  recent.forEach((item, index) => {
+    const weight = index + 1;
+
+    if (item >= 5) bigScore += weight;
+    else smallScore += weight;
+  });
+
+  const lastThree = recent.slice(-3);
+  const lastThreeBig = lastThree.filter(n => n >= 5).length;
+
+  if (lastThreeBig >= 2) bigScore += 5;
+  else smallScore += 5;
+
+  const last = recent[recent.length - 1];
+  const previous = recent[recent.length - 2];
+
+  if ((last >= 5) === (previous >= 5)) {
+    if (last >= 5) bigScore += 2;
+    else smallScore += 2;
+  }
+
+  bigBox.textContent = "BIG Score: " + bigScore;
+  smallBox.textContent = "SMALL Score: " + smallScore;
+
+  const difference = Math.abs(bigScore - smallScore);
+  const total = bigScore + smallScore;
+  const confidence = Math.round((difference / total) * 100);
+
+  if (confidence < 12) {
+    signalBox.textContent = "NO CLEAR";
+    signalBox.style.color = "#42d9ff";
+  } else if (bigScore > smallScore) {
+    signalBox.textContent = "BIG";
+    signalBox.style.color = "#41d9a0";
+  } else {
+    signalBox.textContent = "SMALL";
+    signalBox.style.color = "#ffad42";
+  }
+
+  confidenceBox.textContent = "Pattern Strength: " + confidence + "%";
+  patternBox.textContent =
+    "Analyzed " + recent.length + " demo results";
+}
 
 function generateDemoResult() {
   const number = Math.floor(Math.random() * 10);
