@@ -752,7 +752,60 @@ function runTimer() {
 
   document.getElementById("timer").textContent = seconds;
 }
+// FAKE LIVE DEMO MODE
+let demoInterval = null;
+let demoTimerInterval = null;
+let demoSeconds = 30;
 
+function generateDemoResult() {
+  const number = Math.floor(Math.random() * 10);
+  const size = number >= 5 ? "BIG" : "SMALL";
+
+  document.getElementById("demoResult").textContent = number;
+
+  const sizeBox = document.getElementById("demoSize");
+  sizeBox.textContent = size;
+  sizeBox.style.color =
+    size === "BIG" ? "#41d9a0" : "#ffad42";
+
+  document.getElementById("demoStatus").textContent =
+    "DEMO LIVE DATA: ON";
+
+  demoSeconds = 30;
+}
+
+function startDemoMode() {
+  stopDemoMode();
+
+  generateDemoResult();
+
+  demoInterval = setInterval(generateDemoResult, 30000);
+
+  demoTimerInterval = setInterval(() => {
+    demoSeconds--;
+
+    document.getElementById("demoTimer").textContent =
+      "Next update: " + demoSeconds + "s";
+
+    if (demoSeconds <= 0) {
+      demoSeconds = 30;
+    }
+  }, 1000);
+}
+
+function stopDemoMode() {
+  clearInterval(demoInterval);
+  clearInterval(demoTimerInterval);
+
+  demoInterval = null;
+  demoTimerInterval = null;
+
+  document.getElementById("demoStatus").textContent =
+    "Demo Mode: OFF";
+
+  document.getElementById("demoTimer").textContent =
+    "Demo Stopped";
+}
 
 // START APPLICATION
 runTimer();
